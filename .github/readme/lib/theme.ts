@@ -59,8 +59,11 @@ export const LAYOUTS: Layout[] = ['wide', 'mid', 'narrow'];
  *   mid     columns of 446 to 669px   (viewports 544-767px and 840-1117px)
  *   narrow  columns up to 477px       (viewports up to 543px and 768-839px)
  *
- * Each drawing sets its reading text so it lands between about 13 and 19px
- * across its range, and no label falls under 11px.
+ * Text sizes are chosen for the narrow end of each range. In the wide and
+ * mid drawings the smallest label is 11px or more. In the narrow drawing the
+ * labels reach 11px on viewports of 353px and wider, and the descriptions
+ * reach 12px from 354px. On a 320px phone they come out at about 9.7px and
+ * 10.6px.
  */
 export const WIDTH: Record<Layout, number> = { wide: 960, mid: 760, narrow: 600 };
 

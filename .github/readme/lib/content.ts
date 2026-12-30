@@ -5,6 +5,8 @@
  */
 
 export const MAST_LEFT = 'IAYVOUB / CLAUDE-ENGINEERING';
+/** The phone drawing sets its labels larger, so its running head names the repo only. */
+export const MAST_LEFT_SHORT = 'CLAUDE-ENGINEERING';
 export const MAST_RIGHT = 'MIT LICENCE';
 export const TITLE = ['Claude Code', 'engineering harness'] as const;
 export const THESIS =

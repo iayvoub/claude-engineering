@@ -17,7 +17,7 @@ const SHAPE: Record<Layout, { size: number; inset: number; reserve: number; name
   wide: { size: 16.5, inset: 24, reserve: 160, named: true },
   mid: { size: 19, inset: 16, reserve: 84, named: true },
   // On a phone only the current station is named.
-  narrow: { size: 21, inset: 14, reserve: 0, named: false },
+  narrow: { size: 23, inset: 14, reserve: 0, named: false },
 };
 
 export function rail(layout: Layout, current: Station): string {

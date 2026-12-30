@@ -1,4 +1,4 @@
-import { LOOP_LABEL, MAST_LEFT, MAST_RIGHT, STATIONS, THESIS, TITLE } from './content.ts';
+import { LOOP_LABEL, MAST_LEFT, MAST_LEFT_SHORT, MAST_RIGHT, STATIONS, THESIS, TITLE } from './content.ts';
 import { CAP_HEIGHT, LABEL_TRACKING, measure, n, paragraph, svgDocument, text, wrap, wrapBalanced } from './svg.ts';
 import { INK, WIDTH, type Layout } from './theme.ts';
 
@@ -66,10 +66,10 @@ function thin(d: string): string {
   return `<path d="${d}" fill="none" stroke="${INK.ink}" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>`;
 }
 
-function masthead(width: number, size: number, baseline: number, ruleY: number, ruleH: number): string {
+function masthead(width: number, size: number, baseline: number, ruleY: number, ruleH: number, left = MAST_LEFT): string {
   const label = { ...LABEL, size };
   return [
-    text(0, baseline, MAST_LEFT, label),
+    text(0, baseline, left, label),
     text(width, baseline, MAST_RIGHT, { ...label, anchor: 'end' }),
     `<rect y="${ruleY}" width="${width}" height="${ruleH}" fill="${INK.ink}"/>`,
   ].join('\n');
@@ -190,7 +190,7 @@ function mid(): Drawn {
       text(72, y + 7, `${station.number} ${station.word}`, { ...label, fill: INK.faint }),
       text(nameX, y + 10, station.name, { ...NAME_FACE, size: 30 }),
       text(nameX, y + 46, station.detail, { size: 22, fill: INK.soft }),
-      text(nameX, y + 78, station.file, { size: 18.5, mono: true, fill: INK.faint }),
+      text(nameX, y + 78, station.file, { size: 19, mono: true, fill: INK.faint }),
     ].join('\n');
   });
   return { body: `${parts.join('\n')}\n${track.body}`, height: track.height, css: track.css };
@@ -198,11 +198,11 @@ function mid(): Drawn {
 
 function narrow(): Drawn {
   const width = WIDTH.narrow;
-  const parts: string[] = [masthead(width, 21, 28, 46, 5)];
-  const label = { ...LABEL, size: 21 };
+  const parts: string[] = [masthead(width, 23, 29, 48, 5, MAST_LEFT_SHORT)];
+  const label = { ...LABEL, size: 23 };
 
   const size = titleSize(594, 66);
-  const first = 51 + 44 + size * CAP_HEIGHT;
+  const first = 53 + 44 + size * CAP_HEIGHT;
   const second = first + size * 1.04;
   parts.push(text(-2, first, TITLE[0], { ...TITLE_FACE, size }));
   parts.push(text(-2, second, TITLE[1], { ...TITLE_FACE, size }));
@@ -213,16 +213,16 @@ function narrow(): Drawn {
   const textX = 72;
   const details = STATIONS.map((station) => wrap(station.detail, 25, width - textX));
   const rows = Math.max(...details.map((lines) => lines.length));
-  const fileAt = (lines: number): number => 92 + (lines - 1) * 34 + 40;
+  const fileAt = (lines: number): number => 94 + (lines - 1) * 34 + 41;
   const last = details[details.length - 1]?.length ?? 1;
-  const track = vertical(thesisBottom + 84, fileAt(rows) + 64, fileAt(last) + 58, 21, (y, index) => {
+  const track = vertical(thesisBottom + 84, fileAt(rows) + 64, fileAt(last) + 60, 23, (y, index) => {
     const station = STATIONS[index];
     if (!station) return '';
     return [
-      text(textX, y + 7, `${station.number} ${station.word}`, { ...label, fill: INK.faint }),
-      text(textX, y + 54, station.name, { ...NAME_FACE, size: 34 }),
-      paragraph(textX, y + 92, details[index] ?? [], 34, { size: 25, fill: INK.soft }),
-      text(textX, y + fileAt(details[index]?.length ?? 1), station.file, { size: 21, mono: true, fill: INK.faint }),
+      text(textX, y + 8, `${station.number} ${station.word}`, { ...label, fill: INK.faint }),
+      text(textX, y + 56, station.name, { ...NAME_FACE, size: 34 }),
+      paragraph(textX, y + 94, details[index] ?? [], 34, { size: 25, fill: INK.soft }),
+      text(textX, y + fileAt(details[index]?.length ?? 1), station.file, { size: 23, mono: true, fill: INK.faint }),
     ].join('\n');
   });
   return { body: `${parts.join('\n')}\n${track.body}`, height: track.height, css: track.css };

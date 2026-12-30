@@ -12,8 +12,7 @@ const FONT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'fonts');
  * down to basic Latin and kept variable.
  *
  * GitHub blocks external fonts inside README images, but a font embedded as
- * data loads. If a browser refuses it, the platform faces take over, and the
- * measured runs carry a textLength so marks and underlines stay registered.
+ * data loads. If a browser refuses it, the platform faces take over.
  */
 const SANS_DATA = readFileSync(join(FONT_DIR, 'hanken-grotesk-latin.woff')).toString('base64');
 const MONO_DATA = readFileSync(join(FONT_DIR, 'geist-mono-latin.woff')).toString('base64');
@@ -107,15 +106,6 @@ interface TextOptions extends Face {
   size: number;
   fill?: string;
   anchor?: 'start' | 'middle' | 'end';
-  cls?: string;
-  /** Animation delay in seconds, for the staged entrance. */
-  delay?: number;
-  /**
-   * Pin the run to its measured width. Use it wherever something else is
-   * placed from that width (a mark, an underline, an arrow), so a fallback
-   * face cannot push them apart.
-   */
-  fit?: boolean;
 }
 
 export function text(x: number, y: number, content: string, options: TextOptions): string {
@@ -124,12 +114,7 @@ export function text(x: number, y: number, content: string, options: TextOptions
   if (options.fill) attrs.push(`fill="${options.fill}"`);
   if (options.anchor && options.anchor !== 'start') attrs.push(`text-anchor="${options.anchor}"`);
   if (options.tracking) attrs.push(`letter-spacing="${n(options.tracking)}em"`);
-  if (options.fit) {
-    attrs.push(`textLength="${n(measure(content, options.size, options))}"`, 'lengthAdjust="spacing"');
-  }
-  const classes = [options.mono ? 'm' : '', options.cls ?? ''].filter(Boolean).join(' ');
-  if (classes) attrs.push(`class="${classes}"`);
-  if (options.delay !== undefined) attrs.push(`style="animation-delay:${n(options.delay)}s"`);
+  if (options.mono) attrs.push('class="m"');
   return `<text ${attrs.join(' ')}>${esc(content)}</text>`;
 }
 
@@ -149,10 +134,7 @@ interface DocumentOptions {
   height: number;
   title: string;
   description: string;
-  /** Painted behind everything. Defaults to the paper colour. */
-  ground?: string;
   css?: string;
-  defs?: string;
   /** Leave the reading face out of an image that only sets mono labels. */
   monoOnly?: boolean;
   body: string;
@@ -176,24 +158,15 @@ export function svgDocument(options: DocumentOptions): string {
 ${options.monoOnly ? '' : `@font-face{font-family:'Hanken Grotesk';font-weight:400 800;src:url(data:font/woff;base64,${SANS_DATA}) format('woff')}
 `}@font-face{font-family:'Geist Mono';font-weight:500 600;src:url(data:font/woff;base64,${MONO_DATA}) format('woff')}
 ${PALETTE_CSS}
-text{font-family:${SANS_STACK};font-kerning:normal}
+text{font-family:${options.monoOnly ? MONO_STACK : SANS_STACK};font-kerning:normal}
 .m{font-family:${MONO_STACK}}
-.ink{stroke:${INK.ink};stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.blue{stroke:${INK.blue};stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
 ${options.css ?? ''}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
-${options.defs ? `<defs>${options.defs}</defs>` : ''}
-<rect width="${width}" height="${n(height)}" fill="${options.ground ?? INK.paper}"/>
+<rect width="${width}" height="${n(height)}" fill="${INK.paper}"/>
 <g fill="${INK.ink}">
 ${body}
 </g>
 </svg>
 `;
-}
-
-/** Right-pointing arrow with the same round stroke as the drawings. */
-export function arrow(x: number, y: number, size: number, stroke: string, weight = 2, cls = ''): string {
-  const head = size * 0.36;
-  return `<path${cls ? ` class="${cls}"` : ''} d="M${n(x)} ${n(y)}h${n(size)}m${n(-head)} ${n(-head)}l${n(head)} ${n(head)}l${n(-head)} ${n(head)}" fill="none" stroke="${stroke}" stroke-width="${n(weight)}" stroke-linecap="round" stroke-linejoin="round"/>`;
 }

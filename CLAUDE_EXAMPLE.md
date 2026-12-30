@@ -54,13 +54,14 @@ Optimize token usage and maintain focus by delegating specialized tasks.
     - **Grep-Agent:** "Search the codebase for X and return a 5-bullet summary"
     - **Test-Agent:** "Write unit tests for the functions in [file-path]."
     - **Doc-Agent:** "Use context7/MCP to find the latest documentation for [library] version [X]."
+    - Ready-made definitions for all three live in `.claude/agents/`.
 - **Consensus Panel:** Triggered by `[User Phrase]`. Spawns Gemini Pro + Flash + Sonnet in parallel to review a plan/diff.
 
 ## 8. Memory, Continuity & Retros
-- **Memory Persistence:** Fact-storage at `[path/to/memory]`. Files prefixed with `user_`, `feedback_`, `project_`.
+- **Memory Persistence:** Fact-storage at `[path/to/memory]` (the harness ships `memory/`). Files prefixed with `user_`, `feedback_`, `project_`.
 - **Index:** `MEMORY.md` tracks all stored knowledge to prevent redundant re-briefing.
-- **Retro Habit:** Automatic generation of `docs/retros/YYYY-MM-DD-[topic].md` after any non-trivial session.
-- **Continuity:** The start of every session must load the latest retro to resume momentum.
+- **Retro Habit:** Automatic generation of `docs/retros/YYYY-MM-DD-[topic].md` after any non-trivial session. The `Stop` hook in `.claude/hooks/stop-retro.sh` asks for it.
+- **Continuity:** The start of every session must load the latest retro to resume momentum. The `SessionStart` hook in `.claude/hooks/session-start.sh` does this.
 
 ## 9. Database & Timezone Rules
 - **Timezone Integrity:** [Entity.Field] always stores [Region/Timezone] local time. 

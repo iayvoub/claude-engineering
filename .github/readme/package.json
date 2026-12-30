@@ -1,0 +1,14 @@
+{
+  "name": "claude-engineering-readme",
+  "private": true,
+  "type": "module",
+  "description": "Draws the SVGs used by the repository README.",
+  "scripts": {
+    "generate": "node --experimental-strip-types generate.ts",
+    "type-check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.8.0"
+  }
+}
